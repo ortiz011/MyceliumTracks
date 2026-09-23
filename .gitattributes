@@ -1,0 +1,11 @@
+# Manejo automático de texto
+* text=auto
+
+# Archivos de código y scripts de Unity (forzar salto de línea consistente)
+*.cs text diff=csharp
+*.shader text
+*.json text
+*.meta text
+*.mat text
+*.prefab text
+*.unity text

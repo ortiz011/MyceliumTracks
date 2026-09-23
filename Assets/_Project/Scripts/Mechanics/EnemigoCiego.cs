@@ -1,20 +1,23 @@
 using UnityEngine;
+using UnityEngine.SceneManagement; // Requerido para reiniciar la escena
 
 public class EnemigoCiego : MonoBehaviour
 {
     [Header("Ajustes de Detección")]
-    [SerializeField] private float umbralDeRiesgo = 30f; // Ruido máximo permitido
-    [SerializeField] private float radioDeteccion = 12f;  // Distancia a la que escucha
+    [SerializeField] private float umbralDeRiesgo = 30f;
+    [SerializeField] private float radioDeteccion = 12f;
+    [SerializeField] private float tiempoParaAtacar = 1.5f;
 
     [Header("Referencias")]
     [SerializeField] private DresinaController dresina;
+    
     private Renderer rend;
+    private float contadorAtaque = 0f;
 
     void Start()
     {
         rend = GetComponent<Renderer>();
         
-        // Buscar la dresina automáticamente si no está asignada
         if (dresina == null)
         {
             dresina = FindAnyObjectByType<DresinaController>();
@@ -27,29 +30,43 @@ public class EnemigoCiego : MonoBehaviour
 
         float distancia = Vector3.Distance(transform.position, dresina.transform.position);
 
-        // Si la dresina está dentro del radio de escucha
         if (distancia <= radioDeteccion)
         {
             if (dresina.nivelDeRuido > umbralDeRiesgo)
             {
-                // ¡ALERTA! El enemigo detectó vibraciones
+                // El enemigo detecta vibraciones
                 rend.material.color = Color.red;
-                Debug.LogWarning("⚠️ ¡EL CIEGO TE ESCUCHÓ! ATACANDO...");
+                contadorAtaque += Time.deltaTime;
+
+                Debug.LogWarning($"¡EL CIEGO TE ESCUCHA! Atacando en: {tiempoParaAtacar - contadorAtaque:F1}s");
+
+                // Si el jugador permanece en ruido demasiado tiempo dentro del rango
+                if (contadorAtaque >= tiempoParaAtacar)
+                {
+                    EjecutarGameOver();
+                }
             }
             else
             {
-                // La dresina pasó cerca pero en silencio (deslizándose)
+                // La dresina pasa con inercia y sigilo
                 rend.material.color = Color.yellow; 
+                contadorAtaque = Mathf.Max(0f, contadorAtaque - Time.deltaTime);
             }
         }
         else
         {
-            // Fuera de alcance / Reposo
             rend.material.color = Color.white;
+            contadorAtaque = 0f;
         }
     }
 
-    // Dibujar el radio de escucha en el editor para visualizarlo
+    private void EjecutarGameOver()
+    {
+        Debug.LogError("¡HAS SIDO ATRAPADO! Reiniciando nivel...");
+        // Reinicia la escena activa
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;

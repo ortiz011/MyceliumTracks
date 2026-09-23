@@ -21,12 +21,12 @@ public class Bifurcacion : MonoBehaviour
             if (irPorIzquierda && viaIzquierda != null)
             {
                 follower.AsignarNuevaVia(viaIzquierda);
-                Debug.Log("🔀 Desvío tomado: VÍA IZQUIERDA");
+                Debug.Log("Desvío tomado: VÍA IZQUIERDA");
             }
             else if (!irPorIzquierda && viaDerecha != null)
             {
                 follower.AsignarNuevaVia(viaDerecha);
-                Debug.Log("🔀 Desvío tomado: VÍA DERECHA");
+                Debug.Log("Desvío tomado: VÍA DERECHA");
             }
         }
     }
