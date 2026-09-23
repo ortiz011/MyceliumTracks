@@ -17,7 +17,7 @@ public class EnemigoCiego : MonoBehaviour
         // Buscar la dresina automáticamente si no está asignada
         if (dresina == null)
         {
-            dresina = FindObjectOfType<DresinaController>();
+            dresina = FindAnyObjectByType<DresinaController>();
         }
     }
 
