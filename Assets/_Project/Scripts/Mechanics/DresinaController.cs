@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI; // <-- Importante añadir para usar la UI
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Rigidbody))]
 public class DresinaController : MonoBehaviour
@@ -15,7 +15,12 @@ public class DresinaController : MonoBehaviour
     [SerializeField] private float disipacionRuido = 5f;
 
     [Header("Interfaz de Usuario")]
-    [SerializeField] private Slider barraDeRuido; // Drag & Drop del Slider
+    [SerializeField] private Slider barraDeRuido;
+
+    [Header("Efectos de Sonido (SFX)")]
+    [SerializeField] private AudioSource canalImpulso;
+    [SerializeField] private AudioSource canalRodamiento;
+    [SerializeField] private AudioClip sonidoPalanca;
 
     private Rigidbody rb;
 
@@ -30,6 +35,7 @@ public class DresinaController : MonoBehaviour
         ManejarInput();
         ProcesarRuido();
         ActualizarUI();
+        ProcesarAudioRodamiento();
     }
 
     private void ManejarInput()
@@ -51,6 +57,12 @@ public class DresinaController : MonoBehaviour
     {
         rb.AddForce(transform.forward * fuerzaImpulso, ForceMode.Impulse);
         nivelDeRuido += ruidoPorImpulso;
+
+        // Reproducir golpe de palanca
+        if (canalImpulso != null && sonidoPalanca != null)
+        {
+            canalImpulso.PlayOneShot(sonidoPalanca);
+        }
     }
 
     private void AplicarFreno()
@@ -68,6 +80,26 @@ public class DresinaController : MonoBehaviour
         {
             nivelDeRuido -= disipacionRuido * Time.deltaTime;
             nivelDeRuido = Mathf.Clamp(nivelDeRuido, 0f, 100f);
+        }
+    }
+
+    private void ProcesarAudioRodamiento()
+    {
+        if (canalRodamiento == null) return;
+
+        float velocidad = rb.linearVelocity.magnitude;
+
+        // Ajustar el volumen y pitch según la velocidad de la vagoneta
+        if (velocidad > 0.2f)
+        {
+            if (!canalRodamiento.isPlaying) canalRodamiento.Play();
+            
+            canalRodamiento.volume = Mathf.Lerp(0.1f, 0.8f, velocidad / 15f);
+            canalRodamiento.pitch = Mathf.Lerp(0.8f, 1.3f, velocidad / 15f);
+        }
+        else
+        {
+            if (canalRodamiento.isPlaying) canalRodamiento.Stop();
         }
     }
 
